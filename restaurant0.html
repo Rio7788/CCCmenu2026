@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Digital Menu | CeylonTable — Sri Lanka</title>
+  <meta name="description" content="Explore authentic Sri Lankan dishes and LKR menu prices on CeylonTable." />
+  <meta name="theme-color" content="#121214" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23ea580c%27/%3E%3Cpath d=%27M22 16v12a4 4 0 0 0 4 4v16M30 16v12a4 4 0 0 1-4 4M42 16c-5 3-6 9-6 15h6v17%27 fill=%27none%27 stroke=%27white%27 stroke-width=%274%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/css/restaurant0.css?v=6" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous" defer></script>
+  <script src="./assets/js/supabase-client.js" defer></script>
+  <script src="./assets/js/restaurant0.js?v=7" defer></script>
+</head>
+<body>
+
+  <main class="qr-main">
+    <!-- Loading State -->
+    <section id="qrLoadingState" class="qr-container qr-state-card" aria-live="polite">
+      <div class="qr-spinner" aria-hidden="true"></div>
+      <p class="qr-state-desc">Loading menu...</p>
+    </section>
+
+    <!-- Unavailable / Plan-Gated State -->
+    <section id="qrUnavailableState" class="qr-container qr-state-card" aria-live="polite" hidden>
+      <div class="qr-state-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <h1 id="qrUnavailableTitle" class="qr-state-title">Restaurant Menu Unavailable</h1>
+      <p id="qrUnavailableDesc" class="qr-state-desc">This restaurant listing is either hidden, pending approval, or not currently active.</p>
+      <p id="qrUpgradeNote" class="qr-upgrade-note" hidden>Digital QR Menu pages are available exclusively for active Standard and Pro partner listings.</p>
+      <a href="./index.html" class="btn btn-primary">Back to CeylonTable</a>
+    </section>
+
+    <!-- Editorial Digital QR Menu -->
+    <div id="qrMenuContent" hidden>
+      <!-- Full-Width Atmospheric Hero Banner -->
+      <section class="qr-hero-banner" aria-label="Restaurant Overview">
+        <img id="qrCoverImg" class="qr-hero-bg" src="" alt="" />
+        <div class="qr-hero-overlay" aria-hidden="true"></div>
+
+        <!-- Floating Top-Right Hero Controls (Scrolls naturally with page) -->
+        <div class="qr-hero-top-controls">
+          <button type="button" id="qrShareBtn" class="qr-hero-icon-btn" aria-label="Share Menu" title="Share Menu" hidden>
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+              <polyline points="16 6 12 2 8 6"/>
+              <line x1="12" y1="2" x2="12" y2="15"/>
+            </svg>
+          </button>
+
+          <button type="button" id="qrThemeToggleBtn" class="qr-hero-icon-btn" aria-label="Toggle color theme" title="Toggle theme">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="qr-container qr-hero-inner">
+          <h1 id="qrRestName" class="qr-hero-title">Restaurant</h1>
+          <p class="qr-hero-kicker">The digital menu</p>
+          <p id="qrRestLocation" class="qr-hero-subtitle">Sri Lanka</p>
+
+          <div class="qr-hero-badges">
+            <span id="qrStatusPill" class="qr-open-pill" hidden>
+              <span class="qr-open-dot" aria-hidden="true"></span>
+              <span id="qrStatusText">Open Now</span>
+            </span>
+            <span id="qrRatingBadge" class="qr-rating-pill" hidden></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Search, Category Pills & Compact/List View Switcher -->
+      <nav class="qr-category-bar" aria-label="Menu Controls & Categories">
+        <div class="qr-container qr-controls-stack">
+          <div class="qr-search-wrap">
+            <svg class="qr-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="search"
+              id="qrMenuSearchInput"
+              class="qr-search-input"
+              placeholder="Search dishes..."
+              aria-label="Search dishes"
+            />
+            <button type="button" id="qrSearchClearBtn" class="qr-search-clear" aria-label="Clear search" hidden>×</button>
+          </div>
+
+          <div id="qrCategoryPills" class="qr-category-pills" role="tablist"></div>
+
+          <div class="qr-view-row">
+            <span id="qrDishCountLabel" class="qr-dish-count">0 dishes</span>
+
+            <div id="qrViewSwitcher" class="qr-view-switcher" role="group" aria-label="Menu Layout">
+              <button type="button" class="qr-view-btn is-active" data-qr-view="compact" aria-label="Compact view" title="Compact view" aria-pressed="true">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7" rx="1"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1"/>
+                  <rect x="14" y="14" width="7" height="7" rx="1"/>
+                </svg>
+                <span>Compact</span>
+              </button>
+              <button type="button" class="qr-view-btn" data-qr-view="list" aria-label="List view" title="List view" aria-pressed="false">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <line x1="8" y1="6" x2="21" y2="6"/>
+                  <line x1="8" y1="12" x2="21" y2="12"/>
+                  <line x1="8" y1="18" x2="21" y2="18"/>
+                  <line x1="3" y1="6" x2="3.01" y2="6"/>
+                  <line x1="3" y1="12" x2="3.01" y2="12"/>
+                  <line x1="3" y1="18" x2="3.01" y2="18"/>
+                </svg>
+                <span>List</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- View-Only Menu Grid (4-col Desktop / Horizontal List Mobile) -->
+      <section class="qr-container qr-menu-section" aria-label="Menu">
+        <div id="qrDishesGrid" class="qr-dishes-grid"></div>
+        <p id="qrNoDishesMsg" class="qr-empty-msg" hidden>No dishes available in this category.</p>
+      </section>
+    </div>
+
+    <button type="button" id="qrBackToTopBtn" class="qr-back-to-top" aria-label="Back to top" title="Back to top" hidden>
+      <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="18 15 12 9 6 15"/>
+      </svg>
+    </button>
+
+    <div id="qrToastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  </main>
+
+  <!-- Restaurant-Unique Luxury Footer -->
+  <footer id="qrBottomBar" class="qr-bottom-bar" hidden>
+    <div class="qr-container qr-footer-wrap">
+      <div class="qr-footer-grid">
+        <div class="qr-footer-brand">
+          <strong id="qrFooterRestName" class="qr-footer-name">Restaurant</strong>
+          <span class="qr-footer-loc">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span id="qrFooterLocationText">Sri Lanka</span>
+          </span>
+        </div>
+
+        <div id="qrFooterHours" class="qr-footer-hours" hidden>
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span id="qrFooterHoursText"></span>
+        </div>
+
+        <div id="qrFooterContactCol" class="qr-footer-contact">
+          <a id="qrFooterMapsLink" class="qr-bottom-item" href="#" target="_blank" rel="noopener noreferrer" hidden>
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span>Google Maps</span>
+          </a>
+
+          <a id="qrFooterPhoneLink" class="qr-bottom-item" href="#" hidden>
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            <span id="qrFooterPhoneText"></span>
+          </a>
+        </div>
+
+        <a href="./index.html" class="qr-powered-badge" aria-label="Powered by CeylonTable">
+          <span class="qr-powered-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18"/>
+              <ellipse cx="17" cy="7.5" rx="3" ry="4.5"/>
+              <path d="M17 12v9"/>
+            </svg>
+          </span>
+          <span class="qr-powered-text">
+            <small>Powered by</small>
+            <strong>CeylonTable</strong>
+          </span>
+        </a>
+      </div>
+
+      <div class="qr-footer-disclaimer" role="note">
+        <span class="qr-disclaimer-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+        </span>
+        <p>This digital menu is for display purposes only based on owner-submitted details; online ordering is not available here.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

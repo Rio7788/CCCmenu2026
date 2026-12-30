@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CeylonTable | Island-Wide Restaurant &amp; Food Discovery — Sri Lanka</title>
+  <meta name="description" content="Discover restaurants and local Sri Lankan dishes across all 25 districts with Normal &amp; Full LKR pricing, GPS nearest sorting, ratings, and Google Maps directions." />
+  <meta name="theme-color" content="#0e0f11" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23ea580c%27/%3E%3Cpath d=%27M22 16v12a4 4 0 0 0 4 4v16M30 16v12a4 4 0 0 1-4 4M42 16c-5 3-6 9-6 15h6v17%27 fill=%27none%27 stroke=%27white%27 stroke-width=%274%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Kaushan+Script&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/css/style.css" />
+</head>
+<body class="ct-is-loading">
+  <!-- CeylonTable Preloader -->
+  <div id="ct-preloader" class="ct-preloader" role="status" aria-live="polite" aria-label="Loading CeylonTable">
+    <div class="ct-pl-inner">
+      <div class="ct-pl-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18"/>
+          <ellipse cx="17" cy="7.5" rx="3" ry="4.5"/>
+          <path d="M17 12v9"/>
+        </svg>
+      </div>
+      <p class="ct-pl-brand">
+        <span class="ct-pl-brand-ceylon">Ceylon</span><span class="ct-pl-brand-table">Table</span>
+      </p>
+      <p class="ct-pl-tagline">Sri Lanka's Local &amp; Street Eats</p>
+      <div class="ct-pl-bar" aria-hidden="true"><div class="ct-pl-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header id="siteHeader" class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="CeylonTable Home">
+        <span class="brand-circle" aria-hidden="true">
+          <i data-lucide="utensils" class="icon icon-md"></i>
+        </span>
+        <span class="brand-name">CeylonTable</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <a href="./owners.html" id="navAddShopBtn" class="header-shop-cta">
+          <span class="label-mobile">Add Shop</span>
+          <span class="label-desktop">Add Your Shop</span>
+        </a>
+
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle dark or light theme" title="Toggle Theme">
+          <i data-lucide="sun" class="icon icon-sm theme-icon" aria-hidden="true"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 1. Full-Viewport Hero Section (100dvh / 100vh on Mobile & Desktop) -->
+    <section class="hero-section" aria-label="Hero Showcase">
+      <div class="hero-bg-layer" aria-hidden="true">
+        <div class="hero-chalk-bg"></div>
+        <img
+          id="heroBgImage"
+          src="./assets/images/hero-evening-night.jpg"
+          alt=""
+          class="hero-bg-image"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <div class="hero-dark-overlay"></div>
+      </div>
+
+      <div class="container hero-container">
+        <div class="hero-content-col">
+          <span id="timeMoodPill" class="time-mood-pill">
+            <i data-lucide="clock" class="icon icon-xs" aria-hidden="true"></i>
+            <span>Evening • Kottu, Hoppers &amp; Ceylon Tea</span>
+          </span>
+
+          <h1 class="hero-headline">
+            <span class="hero-line hero-line-top">FIND YOUR NEXT</span>
+            <span class="hero-line hero-line-bottom">
+              <span id="heroRotator" class="hero-rotator" aria-live="polite">
+                <span class="hero-rotator-word is-active">Favourite</span>
+              </span>
+              <span class="hero-tail">  PLATE.</span>
+            </span>
+          </h1>
+
+          <p class="hero-subtitle">
+            EXPLORE LOCAL RESTAURANTS, COMPARE DISHES, DRINKS, AND MENU PRICES, AND EASILY FIND WHERE TO EAT ALL ACROSS SRI LANKA.
+          </p>
+
+          <!-- Mobile Horizontal Looping Food Showcase (Pure Circular Decorative Items, No Text Labels) -->
+          <div id="heroMobileShowcase" class="hero-mobile-showcase" aria-hidden="true">
+            <div id="heroMobileTrack" class="hero-mobile-track"></div>
+          </div>
+
+          <div class="hero-cta-wrap">
+            <a href="#searchSection" id="heroFindMealBtn" class="btn-hero-pill">
+              <span>FIND YOUR MEAL</span>
+              <i data-lucide="arrow-right" class="icon icon-sm cta-arrow" aria-hidden="true"></i>
+            </a>
+          </div>
+
+          <a href="#searchSection" class="hero-scroll-cue hero-scroll-cue-mobile">
+            <span>Scroll to explore street eats</span>
+            <i data-lucide="arrow-down" class="icon icon-xs" aria-hidden="true"></i>
+          </a>
+
+          <div class="hero-strip" role="list" aria-label="Platform Highlights">
+            <div class="strip-item" role="listitem">
+              <strong>25</strong>
+              <span>DISTRICTS</span>
+            </div>
+            <div class="strip-divider" aria-hidden="true"></div>
+            <div class="strip-item" role="listitem">
+              <strong>LIVE</strong>
+              <span>SUGGESTIONS</span>
+            </div>
+            <div class="strip-divider" aria-hidden="true"></div>
+            <div class="strip-item" role="listitem">
+              <strong>ONE</strong>
+              <span>EASY SEARCH</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop (>= 920px) vertical food showcase along the right edge. Decorative only. -->
+      <div id="heroDesktopOrbit" class="hero-desktop-orbit" aria-hidden="true">
+        <div id="heroDesktopTrack" class="hero-desktop-track"></div>
+      </div>
+
+      <a href="#searchSection" class="hero-scroll-cue hero-scroll-cue-desktop">
+        <span>Scroll to explore street eats</span>
+        <i data-lucide="arrow-down" class="icon icon-xs" aria-hidden="true"></i>
+      </a>
+    </section>
+
+    <!-- 2. Below-Hero Full-Width Rounded Glass Sheet -->
+    <section id="discoverySection" class="discovery-section content-sheet">
+      <div class="container">
+        <!-- Search Bar & Quick Search Chips Directly Below Hero -->
+        <div id="searchSection" class="below-hero-search-card glass-surface">
+          <div class="search-autocomplete-wrap" id="searchAutocompleteWrap">
+            <div class="instant-search-box">
+              <span class="search-icon" aria-hidden="true">
+                <i data-lucide="search" class="icon icon-md"></i>
+              </span>
+              <input
+                type="search"
+                id="keywordSearch"
+                class="instant-search-input"
+                placeholder="Search dish, restaurant or town..."
+                autocomplete="off"
+                role="combobox"
+                aria-expanded="false"
+                aria-autocomplete="list"
+                aria-controls="searchSuggestions"
+                aria-label="Search food dish, restaurant name, or Sri Lankan city or town"
+              />
+              <button type="button" id="clearKeywordBtn" class="clear-input-btn" hidden aria-label="Clear search">
+                <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <ul id="searchSuggestions" class="search-suggestions-list glass-panel" role="listbox" aria-label="Live search suggestions" hidden></ul>
+          </div>
+
+          <div id="timeMoodTags" class="quick-cravings" aria-label="Time-aware dish and place suggestions"></div>
+        </div>
+
+        
+            <!-- Practical Filter Pills + Inline Cycling Search-Scope Pill -->
+        <div class="filter-toolbar glass-surface">
+          <button type="button" id="searchScopeCycleBtn" class="scope-cycle-pill" data-scope="all" hidden aria-label="Cycle search scope (All, Dishes, Restaurants)" title="Tap to switch: All / Dishes / Restaurants">
+            <span id="searchScopeLabel" class="scope-label">All (0)</span>
+            <svg id="searchScopeDishIcon" class="icon icon-sm scope-icon scope-icon-dishes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+              <path d="M7 2v20"/>
+              <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+            </svg>
+            <svg id="searchScopeRestIcon" class="icon icon-sm scope-icon scope-icon-restaurants" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/>
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+              <path d="M2 7h20"/>
+            </svg>
+          </button>
+
+          <div id="restaurantFilterRow" class="filter-row" role="group" aria-label="Restaurant Filters">
+            <button type="button" class="filter-chip" data-filter="all">All Spots</button>
+            <button type="button" id="nearRestaurantChip" class="filter-chip near-filter-chip" data-filter="nearest">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span class="near-chip-label">Near</span>
+              <span id="clearNearRestChip" class="near-clear-inline" role="button" tabindex="0" hidden aria-label="Clear Near location filter" title="Clear Near filter">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </span>
+            </button>
+            <button type="button" id="budgetRestaurantChip" class="filter-chip budget-filter-chip" data-filter="budget">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+              <span class="budget-chip-label">Budget</span>
+              <span id="clearBudgetRestChip" class="near-clear-inline" role="button" tabindex="0" hidden aria-label="Clear Budget filter" title="Clear Budget filter">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </span>
+            </button>
+            <button type="button" class="filter-chip" data-filter="open_now">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>Open</span>
+            </button>
+            <button type="button" class="filter-chip" data-filter="top_rated">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>Top Rated</span>
+            </button>
+          </div>
+
+          <div id="dishFilterRow" class="filter-row" role="group" aria-label="Dish Filters" hidden>
+            <button type="button" id="nearDishChip" class="dish-filter-chip near-filter-chip" data-dish-filter="nearest">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span class="near-chip-label">Near</span>
+              <span id="clearNearDishChip" class="near-clear-inline" role="button" tabindex="0" hidden aria-label="Clear Near location filter" title="Clear Near filter">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </span>
+            </button>
+            <button type="button" id="budgetDishChip" class="dish-filter-chip budget-filter-chip" data-dish-filter="budget">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+              <span class="budget-chip-label">Budget</span>
+              <span id="clearBudgetDishChip" class="near-clear-inline" role="button" tabindex="0" hidden aria-label="Clear Budget filter" title="Clear Budget filter">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </span>
+            </button>
+            <button type="button" class="dish-filter-chip" data-dish-filter="open_now">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>Open</span>
+            </button>
+            <button type="button" class="dish-filter-chip" data-dish-filter="top_rated">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>Google Rating</span>
+            </button>
+          </div>
+        </div>
+
+       
+
+        <!-- Results Header + 3 Layout View Modes Below Filters -->
+        <div class="results-header-row">
+          <div class="results-meta">
+            <h2 id="resultsCount" class="results-heading">Showing results</h2>
+            <p id="activeLocationSummary" class="results-sub"></p>
+          </div>
+
+          <div class="view-mode-switcher glass-surface" role="group" aria-label="Layout View Mode">
+            <button type="button" class="view-mode-btn" data-view-mode="list" aria-pressed="false" title="List view">
+              <i data-lucide="list" class="icon icon-xs" aria-hidden="true"></i>
+              <span>List</span>
+            </button>
+            <button type="button" class="view-mode-btn" data-view-mode="compact" aria-pressed="false" title="Compact half-size cards">
+              <i data-lucide="grid-3x3" class="icon icon-xs" aria-hidden="true"></i>
+              <span>Compact</span>
+            </button>
+            <button type="button" class="view-mode-btn active" data-view-mode="large" aria-pressed="true" title="Large cards">
+              <i data-lucide="layout-grid" class="icon icon-xs" aria-hidden="true"></i>
+              <span>Large</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="discoveryGrid" class="discovery-grid view-large" aria-live="polite"></div>
+
+        <div id="emptyState" class="empty-state glass-surface" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <i data-lucide="utensils-crossed" class="icon icon-xl"></i>
+          </div>
+          <h3>No matching spots or dishes found</h3>
+          <p>Try clearing your keyword search, switching back to All Sri Lanka, or listing your shop.</p>
+          <div class="empty-actions">
+            <button type="button" id="emptyResetBtn" class="btn btn-primary">Show Top-Rated Spots</button>
+            <a href="./owners.html" id="emptyAddShopBtn" class="btn btn-outline">Add Your Shop</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- === CEYLONTABLE FOOTER START === -->
+  <footer class="ct-footer" id="siteFooter">
+    <div class="ct-footer-inner">
+      <section class="ct-footer-brand ct-footer-reveal" aria-label="CeylonTable brand">
+        <a class="ct-brand-lockup" href="#top" data-ct-footer-nav="home" aria-label="CeylonTable home">
+          <span class="ct-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 4v8M12 4v8M16 4v8M8 12c0 3 2 5 4 5s4-2 4-5M12 17v11M24 4c-3 4-4 8-4 12 0 3 1 5 3 6v6M24 4v18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="ct-brand-name">Ceylon<span>Table</span></span>
+        </a>
+        <p class="ct-brand-tagline">Discover authentic Sri Lankan dishes &amp; local dining spots across 25 districts.</p>
+      </section>
+
+      <nav class="ct-footer-nav-grid ct-footer-reveal" aria-label="Footer navigation">
+        <section class="ct-footer-nav-group" aria-labelledby="ctFooterExploreHeading">
+          <h2 id="ctFooterExploreHeading">Explore</h2>
+          <ul class="ct-footer-links">
+            <li><a href="#top" data-ct-footer-nav="home"><svg class="ct-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Home</a></li>
+            <li><a href="#searchSection" data-ct-footer-nav="search"><svg class="ct-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg>Search Dishes</a></li>
+            <li>
+              <a href="./pricing.html">
+                <svg class="ct-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                <span data-i18n="footerPricing">Pricing</span>
+              </a>
+            </li>
+            <li>
+              <a href="./owners.html">
+                <svg class="ct-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span data-i18n="footerOwners">Owner Portal</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="ct-footer-nav-group" aria-labelledby="ctFooterLegalHeading">
+          <h2 id="ctFooterLegalHeading">Legal &amp; Info</h2>
+          <ul class="ct-footer-links">
+            <li><a href="privacy-policy.html"><svg class="ct-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg>Privacy Policy</a></li>
+            <li><a href="terms-and-conditions.html"><svg class="ct-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v6h5M9 13h7M9 17h7"/></svg>Terms &amp; Conditions</a></li>
+            <li><a href="listing-disclaimer.html"><svg class="ct-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg>Listing Disclaimer</a></li>
+            <li><a href="contact.html"><svg class="ct-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>Report / Contact Us</a></li>
+          </ul>
+        </section>
+      </nav>
+
+      <aside class="ct-footer-disclaimer ct-footer-reveal" aria-label="Information accuracy disclaimer">
+        <span class="ct-disclaimer-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
+        <p><strong>For discovery purposes only.</strong> Menu prices and availability may change and can vary by restaurant. Please confirm current details directly with the restaurant. CeylonTable does not process direct orders or payments.</p>
+      </aside>
+
+      <div class="ct-footer-bottom ct-footer-reveal">
+        <p class="ct-copyright">© 2026 CeylonTable. All rights reserved.</p>
+        <div class="ct-footer-bottom-right">
+          <a class="ct-footer-email" href="mailto:hello@ceylontable.lk">hello@ceylontable.lk</a>
+          <span class="ct-made-for"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-8-4.7-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.3-8 11-8 11Z"/></svg>Made for Sri Lanka</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- === CEYLONTABLE FOOTER END === -->
+
+  <!-- "Near" Location Picker Modal (GPS First + Single Combined Searchable District/Town Combobox) -->
+  <div id="nearModal" class="modal-overlay blur-heavy" role="dialog" aria-modal="true" aria-labelledby="nearModalTitle" hidden>
+    <div class="modal-card-centered modal-near-card glass-panel">
+      <button type="button" id="closeNearModal" class="modal-close-btn" aria-label="Close location picker">
+        <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
+      </button>
+
+      <div class="near-modal-body">
+        <div class="near-modal-header">
+          <span class="near-modal-eyebrow">
+            <i data-lucide="map-pin" class="icon icon-xs" aria-hidden="true"></i>
+            <span>Find Spots Near You</span>
+          </span>
+          <h2 id="nearModalTitle">Choose Your Location</h2>
+          <p>Use GPS for exact distance, or pick a Sri Lankan District or Town in one step.</p>
+        </div>
+
+        <button type="button" id="gpsBtn" class="btn btn-gps">
+          <i data-lucide="navigation" class="icon icon-sm" aria-hidden="true"></i>
+          <span>Use My Current GPS Location</span>
+        </button>
+        <p id="gpsStatusText" class="gps-status" aria-live="polite"></p>
+
+        <div class="or-divider" aria-hidden="true">
+          <span>or pick a district or town</span>
+        </div>
+
+        <div class="near-combobox-wrap" id="nearLocationCombobox">
+          <label class="field-label" for="nearLocationSearch">District or Town / City</label>
+          <div class="near-search-input-wrap">
+            <span class="near-search-icon" aria-hidden="true">
+              <i data-lucide="search" class="icon icon-sm"></i>
+            </span>
+            <input
+              type="search"
+              id="nearLocationSearch"
+              class="near-combobox-input"
+              placeholder="Browse 25 districts or type a town (e.g. Ella, Passara)..."
+              autocomplete="off"
+              role="combobox"
+              aria-expanded="true"
+              aria-autocomplete="list"
+              aria-controls="nearLocationOptions"
+            />
+            <button type="button" id="clearNearSearchBtn" class="clear-input-btn" hidden aria-label="Clear location search">
+              <i data-lucide="x" class="icon icon-xs" aria-hidden="true"></i>
+            </button>
+          </div>
+          <p id="nearComboboxHint" class="near-combobox-hint">Showing all 25 districts — start typing to also match towns &amp; cities.</p>
+
+          <ul id="nearLocationOptions" class="near-options-list" role="listbox" aria-label="Sri Lanka Districts and Towns"></ul>
+        </div>
+
+        <div class="near-modal-footer">
+          <button type="button" id="clearNearLocationBtn" class="btn btn-outline btn-sm">
+            <i data-lucide="globe" class="icon icon-xs" aria-hidden="true"></i>
+            <span>Show All Sri Lanka</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Budget / Price Range Filter Modal -->
+  <div id="budgetModal" class="modal-overlay blur-heavy" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle" hidden>
+    <div class="modal-card-centered modal-near-card glass-panel">
+      <button type="button" id="closeBudgetModal" class="modal-close-btn" aria-label="Close budget filter">
+        <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
+      </button>
+
+      <div class="near-modal-body">
+        <div class="near-modal-header">
+          <span class="near-modal-eyebrow" style="color: var(--accent);">
+            <i data-lucide="wallet" class="icon icon-xs" aria-hidden="true"></i>
+            <span>Price Range &amp; Sort</span>
+          </span>
+          <h2 id="budgetModalTitle">Filter by Budget (LKR)</h2>
+          <p>Set a minimum or maximum price and choose how results are sorted.</p>
+        </div>
+
+        <div class="budget-inputs-grid">
+          <div class="form-group">
+            <label class="field-label" for="budgetMinInput">Min Price (LKR)</label>
+            <input type="number" id="budgetMinInput" class="form-control" min="0" step="50" placeholder="e.g., 300" />
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="budgetMaxInput">Max Price (LKR)</label>
+            <input type="number" id="budgetMaxInput" class="form-control" min="0" step="50" placeholder="e.g., 1200" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="field-label">Sort Order</span>
+          <div class="budget-sort-toggle" role="group" aria-label="Price sort order">
+            <button type="button" class="budget-sort-btn active" data-budget-sort="asc" aria-pressed="true">Price: Low → High</button>
+            <button type="button" class="budget-sort-btn" data-budget-sort="desc" aria-pressed="false">Price: High → Low</button>
+          </div>
+        </div>
+
+        <div class="near-modal-footer" style="gap: 10px;">
+          <button type="button" id="clearBudgetBtn" class="btn btn-outline btn-sm">Reset / Clear</button>
+          <button type="button" id="applyBudgetBtn" class="btn btn-primary btn-sm" style="flex: 1;">Apply Budget</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Restaurant Menu Drawer / Modal -->
+  <div id="menuModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="menuModalTitle" hidden>
+    <div class="modal-sheet modal-sheet-lg glass-panel">
+      <button type="button" id="closeMenuModal" class="modal-close-btn" aria-label="Close restaurant menu">
+        <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
+      </button>
+      <div id="menuModalBody" class="modal-scroll-body"></div>
+    </div>
+  </div>
+
+  <!-- Centered Menu Item Card Modal Over Blurred Background -->
+  <div id="itemModal" class="modal-overlay blur-heavy" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle" hidden>
+    <div class="modal-card-centered glass-panel">
+      <button type="button" id="closeItemModal" class="modal-close-btn" aria-label="Close item details">
+        <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
+      </button>
+      <div id="itemModalBody"></div>
+    </div>
+  </div>
+
+  
+
+  <!-- === COMPARE FEATURE START === -->
+  <button type="button" id="compareFabBtn" class="compare-fab" aria-label="Open dish comparison list" aria-hidden="true" tabindex="-1">
+    <i data-lucide="arrow-left-right" class="icon icon-sm" aria-hidden="true"></i>
+    <span id="compareFabLabel">Compare (0)</span>
+  </button>
+
+  <div id="compareModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle" hidden>
+    <div class="modal-sheet modal-sheet-md glass-panel">
+      <button type="button" id="closeCompareModal" class="modal-close-btn" aria-label="Close compare list">
+        <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
+      </button>
+      <div id="compareModalBody" class="modal-scroll-body"></div>
+    </div>
+  </div>
+  <!-- === COMPARE FEATURE END === -->
+
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+  <script src="./assets/js/supabase-client.js"></script>
+  <script src="https://unpkg.com/lucide@1.91.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
+  <script src="./assets/js/app.js"></script>
+  
+</body>
+</html>
