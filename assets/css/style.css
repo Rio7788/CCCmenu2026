@@ -3820,10 +3820,10 @@ body.ct-is-loading {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-panel-bg);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-card);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgba(234, 88, 12, 0.42);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -3831,7 +3831,7 @@ body.ct-is-loading {
   visibility: hidden;
   pointer-events: none;
   transform: translate3d(0, 14px, 0) scale(0.9);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, visibility 0.24s, border-color var(--transition), color var(--transition);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, visibility 0.24s, filter var(--transition);
 }
 
 .scroll-search-fab.is-visible {
@@ -3846,8 +3846,7 @@ body.ct-is-loading {
 }
 
 .scroll-search-fab:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  filter: brightness(1.08);
 }
 
 .scroll-search-fab:active {

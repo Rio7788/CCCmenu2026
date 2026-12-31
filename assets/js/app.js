@@ -848,7 +848,7 @@
     }
   }
 
-  /* Stronger one-shot upward-scroll bump at the search-section seam + back-to-search shortcut sync. */
+  /* Upward seam catch-and-release (touch + wheel/trackpad, cached offsets, passive) + back-to-search shortcut. */
   function initSearchSeamBump() {
     const seam = document.getElementById("searchSection");
     if (!seam) return;
@@ -859,18 +859,19 @@
     const scrollBtn = document.getElementById("scrollToSearchBtn");
 
     let seamY = 0;
-    let rearmY = 72;
-    let showShortcutY = 140;
-    let maxDragOvershoot = 240;
-    let maxFlingDamp = 480;
+    let rearmY = 48;
+    let showShortcutY = 72;
     let reducedMotion = motionQuery ? motionQuery.matches : false;
 
     let armed = false;
+    let seamCaught = false;
     let touchActive = false;
     let prevY = window.scrollY || window.pageYOffset || 0;
     let lastUserInputTs = 0;
-    let lastWheelUpTs = 0;
-    let bumpActiveUntil = 0;
+    let lastCatchTs = 0;
+    let lastWheelTs = 0;
+    let wheelGestureReleaseReady = false;
+    let caughtWheelAccum = 0;
     let scrollRafPending = false;
     let measureRafPending = false;
 
@@ -886,13 +887,11 @@
 
     function measureSeam() {
       measureRafPending = false;
-      const vh = window.innerHeight || 600;
       const marginTop = parseFloat(window.getComputedStyle(seam).scrollMarginTop) || 0;
-      seamY = Math.max(0, Math.round(getDocTop(seam) - marginTop));
-      rearmY = seamY + 72;
-      showShortcutY = seamY + 140;
-      maxDragOvershoot = Math.max(220, Math.round(vh * 0.45));
-      maxFlingDamp = Math.max(360, Math.round(vh * 0.85));
+      const seamDocTop = getDocTop(seam);
+      seamY = Math.max(0, Math.round(seamDocTop - marginTop));
+      rearmY = seamY + 48;
+      showShortcutY = Math.max(seamY + 56, Math.round(seamDocTop + 44));
       reducedMotion = motionQuery ? motionQuery.matches : false;
 
       const y = window.scrollY || window.pageYOffset || 0;
@@ -914,17 +913,16 @@
       prevY = seamY;
     }
 
-    function triggerBump(now, isTouchDragRelease) {
+    function catchAtSeam(now, useSmooth) {
       armed = false;
-      if (isTouchDragRelease) {
-        bumpActiveUntil = 0;
-        window.scrollTo({
-          top: seamY,
-          behavior: reducedMotion ? "auto" : "smooth"
-        });
+      seamCaught = true;
+      lastCatchTs = now;
+      wheelGestureReleaseReady = false;
+      caughtWheelAccum = 0;
+      if (useSmooth && !reducedMotion) {
+        window.scrollTo({ top: seamY, behavior: "smooth" });
         prevY = seamY;
       } else {
-        bumpActiveUntil = now + 450;
         clampToSeam();
       }
     }
@@ -942,61 +940,85 @@
         syncScrollToSearchBtn();
       }
 
-      if (y >= rearmY) {
+      if (now >= suppressSeamBumpUntil && y >= rearmY) {
         armed = true;
-        bumpActiveUntil = 0;
-        prevY = y;
-        return;
-      }
-
-      if (armed && !touchActive && prevY >= seamY - 1 && y < seamY - 1) {
-        if (now >= suppressSeamBumpUntil && now - lastUserInputTs <= 1200) {
-          triggerBump(now, false);
-          return;
-        }
-        armed = false;
-      } else if (
-        !armed &&
-        !touchActive &&
-        now <= bumpActiveUntil &&
-        now >= suppressSeamBumpUntil &&
-        y < seamY - 1 &&
-        y >= seamY - maxFlingDamp
-      ) {
-        clampToSeam();
-        return;
+        seamCaught = false;
+        wheelGestureReleaseReady = false;
+        caughtWheelAccum = 0;
       }
 
       prevY = y;
     }
 
     function onScroll() {
+      if (seamY > 0) {
+        const y = window.scrollY || window.pageYOffset || 0;
+        const now = performance.now();
+
+        if (now < suppressSeamBumpUntil) {
+          armed = false;
+          seamCaught = false;
+          wheelGestureReleaseReady = false;
+          caughtWheelAccum = 0;
+          prevY = y;
+        } else if (!touchActive && y < seamY - 1) {
+          if (seamCaught) {
+            clampToSeam();
+            return;
+          }
+          if (armed && prevY >= seamY - 1 && now - lastUserInputTs <= 1500) {
+            catchAtSeam(now, false);
+            return;
+          }
+          if (armed) {
+            armed = false;
+          }
+        }
+      }
+
       if (scrollRafPending) return;
       scrollRafPending = true;
       window.requestAnimationFrame(handleScrollFrame);
     }
 
     function onWheel(e) {
+      const now = performance.now();
       if (e.deltaY < 0) {
-        const now = performance.now();
-        if (!armed && bumpActiveUntil > 0 && now - lastWheelUpTs > 110) {
-          bumpActiveUntil = 0;
-        }
-        lastWheelUpTs = now;
+        const gap = now - lastWheelTs;
+        lastWheelTs = now;
         lastUserInputTs = now;
+
+        if (seamCaught) {
+          if (gap >= 240 && now - lastCatchTs >= 240) {
+            wheelGestureReleaseReady = true;
+            caughtWheelAccum = 0;
+          }
+          if (wheelGestureReleaseReady) {
+            caughtWheelAccum += -e.deltaY;
+            if (caughtWheelAccum >= 36) {
+              seamCaught = false;
+              wheelGestureReleaseReady = false;
+              caughtWheelAccum = 0;
+            }
+          }
+        }
       } else if (e.deltaY > 0) {
-        bumpActiveUntil = 0;
+        lastWheelTs = now;
+        wheelGestureReleaseReady = false;
+        caughtWheelAccum = 0;
       }
     }
 
     function onTouchStart(e) {
       if (e.touches.length !== 1) return;
       touchActive = true;
-      bumpActiveUntil = 0;
       lastUserInputTs = performance.now();
       const y = window.scrollY || window.pageYOffset || 0;
       prevY = y;
-      if (y >= rearmY) armed = true;
+      if (y >= rearmY) {
+        armed = true;
+        seamCaught = false;
+      }
     }
 
     function onTouchEnd(e) {
@@ -1005,14 +1027,20 @@
       const now = performance.now();
       lastUserInputTs = now;
 
-      if (!armed || seamY <= 0) return;
+      if (seamY <= 0 || now < suppressSeamBumpUntil) return;
       const y = window.scrollY || window.pageYOffset || 0;
-      if (y < seamY - 1) {
-        if (now >= suppressSeamBumpUntil && y >= seamY - maxDragOvershoot) {
-          triggerBump(now, true);
-        } else {
-          armed = false;
+
+      if (seamCaught) {
+        if (y < seamY - 36 && now - lastCatchTs >= 200) {
+          seamCaught = false;
+        } else if (y < seamY - 1) {
+          catchAtSeam(now, true);
         }
+        return;
+      }
+
+      if (armed && y < seamY - 1) {
+        catchAtSeam(now, true);
       }
     }
 
@@ -1020,7 +1048,9 @@
       scrollBtn.addEventListener("click", function () {
         suppressSeamBumpUntil = performance.now() + 1400;
         armed = false;
-        bumpActiveUntil = 0;
+        seamCaught = false;
+        wheelGestureReleaseReady = false;
+        caughtWheelAccum = 0;
         scrollToSearchSection(false);
         trackGA4Event("scroll_to_search_click", {});
       });
@@ -1037,6 +1067,15 @@
     window.addEventListener("touchend", onTouchEnd, passive);
     window.addEventListener("touchcancel", onTouchEnd, passive);
     window.addEventListener("resize", scheduleMeasure, passive);
+    window.addEventListener("keydown", function (e) {
+      if (e.key === "Home") {
+        suppressSeamBumpUntil = performance.now() + 1400;
+        armed = false;
+        seamCaught = false;
+        wheelGestureReleaseReady = false;
+        caughtWheelAccum = 0;
+      }
+    }, passive);
 
     if (typeof window.ResizeObserver === "function" && heroSection) {
       new window.ResizeObserver(scheduleMeasure).observe(heroSection);
