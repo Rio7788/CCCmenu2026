@@ -808,10 +808,7 @@
       const rectTop = searchSec.getBoundingClientRect().top;
       const currentY = window.scrollY || window.pageYOffset || 0;
       const targetTop = currentY + rectTop;
-      const scrollingDown = targetTop > currentY + 4;
-      const header = document.getElementById("siteHeader");
-      const headerHeight = !scrollingDown && header ? header.offsetHeight : 0;
-      const desiredY = Math.max(0, targetTop - (headerHeight + 12));
+      const desiredY = Math.max(0, targetTop - 12);
       const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       window.scrollTo({
@@ -830,72 +827,7 @@
     }
   }
 
-  function initHeaderScrollAndDrawer() {
-    const header = document.getElementById("siteHeader");
 
-    const HIDE_THRESHOLD = 80;
-    const TOP_SAFE_ZONE = 70;
-    const SCROLL_DELTA_MIN = 5;
-    let lastScrollY = Math.max(window.scrollY || window.pageYOffset || 0, 0);
-    let isHidden = false;
-    let scrollRafPending = false;
-    let maxScroll = 0;
-
-    function measureMaxScroll() {
-      maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    }
-
-    function syncHeaderOnScroll() {
-      scrollRafPending = false;
-      if (!header) return;
-
-      const rawY = window.scrollY || window.pageYOffset || 0;
-      const currentY = Math.min(Math.max(rawY, 0), maxScroll);
-      const delta = currentY - lastScrollY;
-
-      header.classList.toggle("scrolled", currentY > 24);
-
-      if (currentY <= TOP_SAFE_ZONE) {
-        if (isHidden) {
-          isHidden = false;
-          header.classList.remove("is-hidden");
-        }
-        lastScrollY = currentY;
-        return;
-      }
-
-      if (delta > SCROLL_DELTA_MIN && currentY > HIDE_THRESHOLD) {
-        if (!isHidden) {
-          isHidden = true;
-          header.classList.add("is-hidden");
-        }
-        lastScrollY = currentY;
-      } else if (delta < -SCROLL_DELTA_MIN) {
-        if (isHidden) {
-          isHidden = false;
-          header.classList.remove("is-hidden");
-        }
-        lastScrollY = currentY;
-      }
-    }
-
-    function onHeaderScroll() {
-      if (scrollRafPending) return;
-      scrollRafPending = true;
-      window.requestAnimationFrame(syncHeaderOnScroll);
-    }
-
-    window.addEventListener("scroll", onHeaderScroll, { passive: true });
-    window.addEventListener("resize", measureMaxScroll, { passive: true });
-    if (typeof window.ResizeObserver === "function") {
-      new window.ResizeObserver(measureMaxScroll).observe(document.body);
-    } else {
-      window.addEventListener("load", measureMaxScroll);
-      document.addEventListener("click", function () { setTimeout(measureMaxScroll, 300); }, { passive: true });
-    }
-    measureMaxScroll();
-    syncHeaderOnScroll();
-  }
 
   /* Lock page scroll while any modal overlay is open (menu, item, near picker, owner portal). */
   function initModalScrollLock() {
@@ -3417,7 +3349,7 @@
 
       return (
         "<div class='compare-item-row'>" +
-          "<img class='compare-item-thumb' src='" + escapeHtml(image) + "' alt='" + escapeHtml(dishName) + "' data-remote-fallback='" + escapeHtml(remoteFallback) + "' data-svg-title='" + escapeHtml(dishName) + "' />" +
+          "<img class='compare-item-thumb' src='" + escapeHtml(image) + "' alt='" + escapeHtml(dishName) + "' loading='lazy' decoding='async' data-remote-fallback='" + escapeHtml(remoteFallback) + "' data-svg-title='" + escapeHtml(dishName) + "' />" +
           "<div class='compare-item-info'>" +
             "<div class='compare-item-title-row'>" +
               "<h3 class='compare-item-name'>" + escapeHtml(dishName) + "</h3>" +
@@ -3636,7 +3568,6 @@
     loadSessionViews();
     initTheme();
     initViewMode();
-    initHeaderScrollAndDrawer();
     initModalScrollLock();
     bindImageFallbacks(document);
     applyTimeOfDayContext();
