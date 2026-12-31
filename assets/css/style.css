@@ -25,7 +25,7 @@
   --glass-bg: rgba(17, 17, 19, 0.86);
   --glass-panel-bg: rgba(15, 15, 17, 0.97);
   --glass-border: rgba(255, 255, 255, 0.08);
-  --sheet-bg: rgba(11, 12, 15, 0.92);
+  --sheet-bg: #0b0c0f;
   --sheet-border-top: rgba(255, 255, 255, 0.14);
   --sheet-shadow: 0 -18px 48px rgba(0, 0, 0, 0.58);
   --input-bg: rgba(255, 255, 255, 0.06);
@@ -43,7 +43,7 @@
   --glass-bg: rgba(255, 255, 255, 0.92);
   --glass-panel-bg: rgba(255, 255, 255, 0.98);
   --glass-border: rgba(15, 23, 42, 0.11);
-  --sheet-bg: rgba(238, 240, 245, 0.92);
+  --sheet-bg: #eef0f5;
   --sheet-border-top: rgba(255, 255, 255, 0.88);
   --sheet-shadow: 0 -14px 40px rgba(15, 23, 42, 0.12);
   --input-bg: rgba(15, 23, 42, 0.055);
@@ -374,13 +374,11 @@ body.ct-is-loading {
   z-index: 60;
   color: #f8fafc;
   transform: translate3d(0, 0, 0);
-  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background-color var(--transition), backdrop-filter var(--transition), border-color var(--transition);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background-color var(--transition), border-color var(--transition);
 }
 
 .site-header.scrolled {
-  background: rgba(14, 15, 17, 0.9);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(14, 15, 17, 0.97);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -497,7 +495,6 @@ body.ct-is-loading {
 
 /* 1. Full-Viewport Hero Section (Sticky Progressive Pure-Blur Retreat) */
 .hero-section {
-  --hero-progress: 0;
   position: sticky;
   top: 0;
   z-index: 1;
@@ -521,18 +518,27 @@ body.ct-is-loading {
   pointer-events: none;
   transform-origin: center center;
   transform: scale(calc(1 - (var(--hero-progress) * 0.03)));
-  filter: blur(calc(var(--hero-progress) * 28px));
-  opacity: calc(1 - (var(--hero-progress) * 0.16));
-  will-change: transform, filter, opacity;
+  opacity: calc(1 - (var(--hero-progress) * 0.5));
 }
 
 .hero-container,
 .hero-desktop-orbit,
 .hero-scroll-cue-desktop {
   transform: scale(calc(1 - (var(--hero-progress) * 0.03)));
-  filter: blur(calc(var(--hero-progress) * 12px));
   opacity: calc(1 - (var(--hero-progress) * 0.55));
   transform-origin: center center;
+}
+
+@property --hero-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.hero-section.is-retreating .hero-bg-layer,
+.hero-section.is-retreating .hero-container,
+.hero-section.is-retreating .hero-desktop-orbit {
+  will-change: transform, opacity;
 }
 
 .hero-chalk-bg {
@@ -642,38 +648,31 @@ body.ct-is-loading {
   letter-spacing: 0.01em;
   padding-right: 0.08em;
   white-space: nowrap;
-  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-rotator-word {
   grid-area: 1 / 1;
   display: inline-block;
-  will-change: transform, opacity, filter;
 }
 
 .hero-rotator-word.is-active {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  filter: blur(0);
   transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1),
-              transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
-              filter 400ms cubic-bezier(0.22, 1, 0.36, 1);
+              transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-rotator-word.is-entering {
   opacity: 0;
   transform: translate3d(0, 0.32em, 0);
-  filter: blur(8px);
 }
 
 .hero-rotator-word.is-exiting {
   opacity: 0;
   transform: translate3d(0, -0.32em, 0);
-  filter: blur(8px);
   pointer-events: none;
   transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
-              transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
-              filter 360ms cubic-bezier(0.22, 1, 0.36, 1);
+              transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-tail {
@@ -843,8 +842,7 @@ body.ct-is-loading {
   flex-shrink: 0;
   border: 2px solid rgba(255, 255, 255, 0.42);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.58);
-  will-change: transform;
-  transition: border-color 0.28s ease, box-shadow 0.28s ease;
+  transition: border-color 0.28s ease;
 }
 
 .dish-orbit-ring {
@@ -933,7 +931,6 @@ body.ct-is-loading {
   height: 96px;
   flex: 0 0 96px;
   opacity: 0.74;
-  will-change: transform;
 }
 
 .hero-desktop-track .showcase-dish.is-focused {
@@ -1224,24 +1221,14 @@ body.ct-is-loading {
   }
 
   .filter-toolbar {
-    padding: 10px 12px;
+    padding: 10px 14px;
+    scroll-padding-inline: 14px;
   }
 
   .filter-row {
-    flex: 1 1 auto;
-    min-width: 0;
-    justify-content: flex-start;
-    overflow-x: auto;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    padding-inline: 10px;
-    scroll-padding-inline: 10px;
-  }
-
-  .filter-row::-webkit-scrollbar {
-    display: none;
+    flex: 0 0 auto;
+    overflow: visible;
+    padding-inline: 0;
   }
 
   .quick-cravings {
@@ -1333,8 +1320,6 @@ body.ct-is-loading {
   min-height: calc(100dvh - 70px);
   border-radius: 28px 28px 0 0;
   background: var(--sheet-bg);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
   border-top: 1px solid var(--sheet-border-top);
   box-shadow: var(--sheet-shadow);
   scroll-margin-top: 12px;
@@ -1347,6 +1332,11 @@ body.ct-is-loading {
     border-radius: 22px 22px 0 0;
     padding-top: 22px;
   }
+}
+
+.discovery-section .glass-surface {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .below-hero-search-card {
@@ -1830,13 +1820,16 @@ body.ct-is-loading {
 /* Inline Cycling Search-Scope Pill & Filter Toolbar */
 .filter-toolbar {
   border-radius: var(--radius-md);
-  padding: 10px 12px;
+  padding: 10px 14px;
   margin-bottom: 14px;
   display: flex;
   align-items: center;
   gap: 8px;
   overflow-x: auto;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .filter-toolbar::-webkit-scrollbar {
@@ -1844,40 +1837,34 @@ body.ct-is-loading {
 }
 
 .scope-cycle-pill {
+  position: static;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 46px;
+  gap: 6px;
+  min-width: 44px;
   min-height: 38px;
-  padding: 8px 15px;
-  margin-right: 14px;
+  padding: 8px 14px;
+  margin: 0;
   border-radius: var(--radius-pill);
-  border: none;
-  background: var(--emerald);
-  color: #052e16;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #ffffff;
   font-size: 0.84rem;
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 6px 0 0 0 #f97316, 12px 0 0 0 #0ea5e9;
-  transition: transform var(--transition), background-color var(--transition), box-shadow var(--transition), color var(--transition);
+  box-shadow: 0 2px 10px rgba(249, 115, 22, 0.28);
+  transition: transform var(--transition), background-color var(--transition), border-color var(--transition), color var(--transition);
 }
 
-/* Scope 2: Dishes (Front: Orange + Dishes Icon only, Peeks: Blue + Green) */
-.scope-cycle-pill[data-scope="dishes"] {
-  padding: 8px 14px;
-  background: #f97316;
-  color: #ffffff;
-  box-shadow: 6px 0 0 0 #0ea5e9, 12px 0 0 0 var(--emerald);
-}
-
-/* Scope 3: Restaurants (Front: Blue + Restaurant Icon only, Peeks: Green + Orange) */
+.scope-cycle-pill[data-scope="dishes"],
 .scope-cycle-pill[data-scope="restaurants"] {
-  padding: 8px 14px;
-  background: #0ea5e9;
-  color: #042f49;
-  box-shadow: 6px 0 0 0 var(--emerald), 12px 0 0 0 #f97316;
+  padding: 8px 13px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
 }
 
 .scope-cycle-pill:active {
@@ -1955,13 +1942,9 @@ body.ct-is-loading {
 .filter-row {
   display: flex;
   align-items: center;
+  flex: 0 0 auto;
   gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.filter-row::-webkit-scrollbar {
-  display: none;
+  overflow: visible;
 }
 
 .filter-chip,
@@ -1979,7 +1962,8 @@ body.ct-is-loading {
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all var(--transition);
+  contain: layout style;
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition), transform var(--transition);
 }
 
 .filter-chip.active,
@@ -2140,6 +2124,7 @@ body.ct-is-loading {
   display: flex;
   flex-direction: column;
   cursor: pointer;
+  contain: layout style;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   transition: transform var(--transition), background-color var(--transition), border-color var(--transition);
@@ -2212,8 +2197,6 @@ body.ct-is-loading {
   border-radius: var(--radius-pill);
   font-size: 0.75rem;
   font-weight: 700;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 .badge-google {
@@ -2899,9 +2882,6 @@ body.ct-is-loading {
   font-weight: 700;
   background: var(--bg-elevated);
   border: 1px solid var(--glass-border);
-}
-
-.price-pill {
   max-width: 100%;
   white-space: nowrap;
 }

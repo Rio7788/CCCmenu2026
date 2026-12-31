@@ -839,13 +839,17 @@
     let lastScrollY = Math.max(window.scrollY || window.pageYOffset || 0, 0);
     let isHidden = false;
     let scrollRafPending = false;
+    let maxScroll = 0;
+
+    function measureMaxScroll() {
+      maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    }
 
     function syncHeaderOnScroll() {
       scrollRafPending = false;
       if (!header) return;
 
       const rawY = window.scrollY || window.pageYOffset || 0;
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       const currentY = Math.min(Math.max(rawY, 0), maxScroll);
       const delta = currentY - lastScrollY;
 
@@ -882,6 +886,14 @@
     }
 
     window.addEventListener("scroll", onHeaderScroll, { passive: true });
+    window.addEventListener("resize", measureMaxScroll, { passive: true });
+    if (typeof window.ResizeObserver === "function") {
+      new window.ResizeObserver(measureMaxScroll).observe(document.body);
+    } else {
+      window.addEventListener("load", measureMaxScroll);
+      document.addEventListener("click", function () { setTimeout(measureMaxScroll, 300); }, { passive: true });
+    }
+    measureMaxScroll();
     syncHeaderOnScroll();
   }
 
@@ -1078,7 +1090,7 @@
       "<div class='showcase-dish'>" +
         "<div class='showcase-dish-circle'>" +
           "<span class='dish-orbit-ring'></span>" +
-          "<img class='showcase-dish-img' src='" + escapeHtml(dish.image) + "' alt='" + escapeHtml(dish.alt) + "' data-remote-fallback='" + escapeHtml(dish.remoteFallback) + "' data-svg-title='" + escapeHtml(dish.alt) + "' />" +
+          "<img class='showcase-dish-img' src='" + escapeHtml(dish.image) + "' alt='" + escapeHtml(dish.alt) + "' width='96' height='96' decoding='async' data-remote-fallback='" + escapeHtml(dish.remoteFallback) + "' data-svg-title='" + escapeHtml(dish.alt) + "' />" +
         "</div>" +
       "</div>"
     );
@@ -1103,13 +1115,26 @@
     };
   }
 
+  /* Layout is read once per build/resize, never inside the animation frame. */
+  function getLoopGeometry(loop, box, children) {
+    if (loop.geo) return loop.geo;
+    const isY = loop.axis === "y";
+    const geo = {
+      half: (isY ? box.clientHeight : box.clientWidth) / 2,
+      items: Array.prototype.map.call(children, function (el) {
+        const size = isY ? el.offsetHeight : el.offsetWidth;
+        return { size: size, mid: (isY ? el.offsetTop : el.offsetLeft) + size / 2 };
+      })
+    };
+    if (geo.half > 0) loop.geo = geo;
+    return geo;
+  }
+
   /* Offset (px) that centres children[idx] inside the box along the loop's axis. */
   function getCenteredOffsetForIndex(loop, box, children, idx) {
-    const item = children[idx];
-    if (!box || !item) return 0;
-    return loop.axis === "y"
-      ? box.clientHeight / 2 - (item.offsetTop + item.offsetHeight / 2)
-      : box.clientWidth / 2 - (item.offsetLeft + item.offsetWidth / 2);
+    if (!box || !children[idx]) return 0;
+    const geo = getLoopGeometry(loop, box, children);
+    return geo.half - geo.items[idx].mid;
   }
 
   function setTrackOffset(loop, track, offset) {
@@ -1121,16 +1146,14 @@
   /* Marks the item closest to the box centre as focused. On the desktop loop it also bends
      the column into an arc (items drift right the further they are from the centre). */
   function applyTrackFocus(loop, box, children, offset) {
-    const half = (loop.axis === "y" ? box.clientHeight : box.clientWidth) / 2;
+    const geo = getLoopGeometry(loop, box, children);
     const ARC_RADIUS = 640;
     let closestIdx = 0;
     let minDist = Infinity;
 
     for (let i = 0; i < children.length; i++) {
       const el = children[i];
-      const pos = loop.axis === "y" ? el.offsetTop : el.offsetLeft;
-      const size = loop.axis === "y" ? el.offsetHeight : el.offsetWidth;
-      const signed = offset + pos + size / 2 - half;
+      const signed = offset + geo.items[i].mid - geo.half;
       const dist = Math.abs(signed);
 
       if (dist < minDist) {
@@ -1161,6 +1184,7 @@
   function updateLoopGeometry() {
     const loop = getActiveLoop();
     const els = loopEls(loop);
+    loop.geo = null;
     if (!els.box || !els.track || !loop.built || els.track.children.length < 2) return;
     holdLoopAt(loop, els.box, els.track, loop.currentIdx);
   }
@@ -1187,7 +1211,6 @@
         loop.elapsedMs -= loop.pauseMs;
         loop.phase = "step";
       } else {
-        holdLoopAt(loop, box, track, loop.currentIdx);
         return;
       }
     }
@@ -1369,6 +1392,8 @@
     showcaseRuntime.reducedMotion = motionQuery.matches;
     onMediaChange(motionQuery, function (e) {
       showcaseRuntime.reducedMotion = e.matches;
+      updateLoopGeometry();
+      syncLoop();
     });
 
     // Build only the loop for the current viewport (the other one stays empty, so its images are never fetched).
@@ -1378,22 +1403,42 @@
     }
     activateForViewport();
 
-    window.addEventListener("resize", updateLoopGeometry, { passive: true });
+    if (typeof window.ResizeObserver === "function") {
+      const boxObserver = new window.ResizeObserver(updateLoopGeometry);
+      [showcaseLoops.mobile, showcaseLoops.desktop].forEach(function (loop) {
+        const box = loopEls(loop).box;
+        if (box) boxObserver.observe(box);
+      });
+    } else {
+      window.addEventListener("resize", updateLoopGeometry, { passive: true });
+    }
     onMediaChange(window.matchMedia(DESKTOP_MQ), activateForViewport);
 
     // Pause the loop and the CSS hero animations while the hero is scrolled out of view.
     const heroSection = document.querySelector(".hero-section");
     if (heroSection) {
       let retreatRafPending = false;
+      let heroH = 1;
+      let lastProgress = "";
+      const layers = heroSection.querySelectorAll(".hero-bg-layer, .hero-container, .hero-desktop-orbit, .hero-scroll-cue-desktop");
+      function measureHero() {
+        heroH = Math.max(heroSection.offsetHeight || window.innerHeight || 600, 1);
+        updateHeroRetreat();
+      }
       function updateHeroRetreat() {
         retreatRafPending = false;
-        const heroH = Math.max(heroSection.offsetHeight || window.innerHeight || 600, 1);
         const scrollY = Math.max(window.scrollY || window.pageYOffset || 0, 0);
         const progress = Math.min(Math.max(scrollY / heroH, 0), 1);
-        heroSection.style.setProperty("--hero-progress", showcaseRuntime.reducedMotion ? "0" : progress.toFixed(4));
+        const value = showcaseRuntime.reducedMotion ? "0" : progress.toFixed(3);
+        if (value !== lastProgress) {
+          lastProgress = value;
+          layers.forEach(function (el) { el.style.setProperty("--hero-progress", value); });
+          heroSection.classList.toggle("is-retreating", value > 0 && value < 0.98);
+        }
         const visible = progress < 0.98;
         showcaseRuntime.heroVisible = visible;
         heroSection.classList.toggle("is-offscreen", !visible);
+        syncLoop();
       }
 
       window.addEventListener("scroll", function () {
@@ -1401,9 +1446,12 @@
         retreatRafPending = true;
         window.requestAnimationFrame(updateHeroRetreat);
       }, { passive: true });
-      window.addEventListener("resize", updateHeroRetreat, { passive: true });
+      window.addEventListener("resize", measureHero, { passive: true });
+      if (typeof window.ResizeObserver === "function") {
+        new window.ResizeObserver(measureHero).observe(heroSection);
+      }
       onMediaChange(motionQuery, updateHeroRetreat);
-      updateHeroRetreat();
+      measureHero();
     }
 
     function tick(ts) {
@@ -1411,14 +1459,25 @@
       const dt = Math.min((ts - showcaseRuntime.lastFrameTs) / 1000, 0.05);
       showcaseRuntime.lastFrameTs = ts;
 
-      if (showcaseRuntime.heroVisible) {
-        updateLoopFrame(getActiveLoop(), dt);
-      }
+      updateLoopFrame(getActiveLoop(), dt);
 
       showcaseRuntime.rafId = window.requestAnimationFrame(tick);
     }
 
-    showcaseRuntime.rafId = window.requestAnimationFrame(tick);
+    /* Run the frame loop only while the showcase can actually be seen moving. */
+    function syncLoop() {
+      const run = showcaseRuntime.heroVisible && !document.hidden && !showcaseRuntime.reducedMotion;
+      if (run && !showcaseRuntime.rafId) {
+        showcaseRuntime.lastFrameTs = 0;
+        showcaseRuntime.rafId = window.requestAnimationFrame(tick);
+      } else if (!run && showcaseRuntime.rafId) {
+        window.cancelAnimationFrame(showcaseRuntime.rafId);
+        showcaseRuntime.rafId = null;
+      }
+    }
+
+    document.addEventListener("visibilitychange", syncLoop);
+    syncLoop();
   }
 
   /* =========================================================
@@ -2620,7 +2679,7 @@
 
     body.innerHTML =
       "<div class='menu-shop-hero'>" +
-        "<img class='menu-shop-cover' src='" + escapeHtml(modalCoverSrc) + "' alt='" + escapeHtml(shop.name) + "' data-remote-fallback='" + escapeHtml(shop.remoteFallback || "") + "' data-svg-title='" + escapeHtml(shop.name) + "' />" +
+        "<img class='menu-shop-cover' src='" + escapeHtml(modalCoverSrc) + "' alt='" + escapeHtml(shop.name) + "' decoding='async' data-remote-fallback='" + escapeHtml(shop.remoteFallback || "") + "' data-svg-title='" + escapeHtml(shop.name) + "' />" +
         "<div>" +
           "<h2 id='menuModalTitle' style='margin:0 0 6px;font-family:var(--font-display);'>" + escapeHtml(shop.name) + "</h2>" +
           "<p class='shop-location'>" + lucideIcon("map-pin", "icon-xs") + "<span>" + escapeHtml(modalLocText) + "</span></p>" +
@@ -2709,7 +2768,7 @@
     const itemImgSrc = getDishImage(item) || item.remoteFallback || createSvgFallback(item.name);
 
     body.innerHTML =
-      "<img class='item-popup-img' src='" + escapeHtml(itemImgSrc) + "' alt='" + escapeHtml(item.name) + "' data-remote-fallback='" + escapeHtml(item.remoteFallback || "") + "' data-svg-title='" + escapeHtml(item.name) + "' />" +
+      "<img class='item-popup-img' src='" + escapeHtml(itemImgSrc) + "' alt='" + escapeHtml(item.name) + "' decoding='async' data-remote-fallback='" + escapeHtml(item.remoteFallback || "") + "' data-svg-title='" + escapeHtml(item.name) + "' />" +
       "<div class='item-popup-body'>" +
         "<span class='time-mood-pill' style='margin-bottom:8px;'>" + lucideIcon("utensils", "icon-xs") + "<span>" + escapeHtml(item.category) + "</span></span>" +
         "<h3 id='itemModalTitle' style='margin:0 0 6px;font-family:var(--font-display);font-size:1.25rem;'>" + escapeHtml(item.name) + "</h3>" +
