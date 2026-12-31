@@ -3811,6 +3811,53 @@ body.ct-is-loading {
   height: 34px;
 }
 
+/* Floating Scroll-to-Search Arrow Above Compare (GPU Transform + Opacity Only) */
+.scroll-search-fab {
+  position: fixed;
+  right: 16px;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 134;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-panel-bg);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 14px, 0) scale(0.9);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, visibility 0.24s, border-color var(--transition), color var(--transition);
+}
+
+.scroll-search-fab.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.scroll-search-fab.is-visible.has-compare {
+  transform: translate3d(0, -54px, 0) scale(1);
+}
+
+.scroll-search-fab:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.scroll-search-fab:active {
+  transform: translate3d(0, 0, 0) scale(0.94);
+}
+
+.scroll-search-fab.is-visible.has-compare:active {
+  transform: translate3d(0, -54px, 0) scale(0.94);
+}
+
 /* Bottom-Right Floating Counter Pill (GPU Transform + Opacity Only) */
 .compare-fab {
   position: fixed;
@@ -4071,7 +4118,8 @@ body.ct-is-loading {
 
 @media (prefers-reduced-motion: reduce) {
   .compare-fab,
-  .compare-toggle-btn {
+  .compare-toggle-btn,
+  .scroll-search-fab {
     transition: none;
   }
 }

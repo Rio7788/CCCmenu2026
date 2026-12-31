@@ -264,6 +264,7 @@
     "plus": "<path d='M5 12h14'/><path d='M12 5v14'/>",
     "check": "<path d='M20 6 9 17l-5-5'/>",
     "chevron-right": "<path d='m9 18 6-6-6-6'/>",
+    "arrow-up": "<path d='m5 12 7-7 7 7'/><path d='M12 19V5'/>",
     "arrow-right": "<path d='M5 12h14'/><path d='m12 5 7 7-7 7'/>",
     "arrow-down": "<path d='M12 5v14'/><path d='m19 12-7 7-7-7'/>",
     "sun": "<circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41'/>",
@@ -802,6 +803,24 @@
   }
 
   let suppressSeamBumpUntil = 0;
+  let isPastSearchSeam = false;
+
+  function syncScrollToSearchBtn() {
+    const btn = document.getElementById("scrollToSearchBtn");
+    if (!btn) return;
+    const compareFab = document.getElementById("compareFabBtn");
+    const hasCompare = Boolean(compareFab && compareFab.classList.contains("is-visible"));
+    const blockingIds = ["compareModal", "nearModal", "budgetModal", "menuModal", "itemModal"];
+    const blockingOpen = blockingIds.some(function (id) {
+      const el = document.getElementById(id);
+      return el && !el.hidden;
+    });
+    const visible = isPastSearchSeam && !state.isLoading && state.shops.length > 0 && !blockingOpen;
+    btn.classList.toggle("is-visible", visible);
+    btn.classList.toggle("has-compare", visible && hasCompare);
+    btn.setAttribute("aria-hidden", String(!visible));
+    btn.setAttribute("tabindex", visible ? "0" : "-1");
+  }
 
   function scrollToSearchSection(shouldFocus) {
     const searchSec = document.getElementById("searchSection");
@@ -829,7 +848,7 @@
     }
   }
 
-  /* One-shot upward-scroll bump at the search-section seam (touch + wheel/trackpad, cached offsets, passive). */
+  /* Stronger one-shot upward-scroll bump at the search-section seam + back-to-search shortcut sync. */
   function initSearchSeamBump() {
     const seam = document.getElementById("searchSection");
     if (!seam) return;
@@ -837,21 +856,23 @@
     const passive = { passive: true };
     const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     const heroSection = document.querySelector(".hero-section");
+    const scrollBtn = document.getElementById("scrollToSearchBtn");
 
     let seamY = 0;
-    let rearmY = 48;
+    let rearmY = 72;
+    let showShortcutY = 140;
     let maxDragOvershoot = 240;
-    let maxFlingCatch = 480;
+    let maxFlingDamp = 480;
     let reducedMotion = motionQuery ? motionQuery.matches : false;
 
     let armed = false;
     let touchActive = false;
     let prevY = window.scrollY || window.pageYOffset || 0;
     let lastUserInputTs = 0;
-    let bumpWindowUntil = 0;
+    let lastWheelUpTs = 0;
+    let bumpActiveUntil = 0;
     let scrollRafPending = false;
     let measureRafPending = false;
-    let wheelSettleTimer = null;
 
     function getDocTop(el) {
       let y = 0;
@@ -868,10 +889,18 @@
       const vh = window.innerHeight || 600;
       const marginTop = parseFloat(window.getComputedStyle(seam).scrollMarginTop) || 0;
       seamY = Math.max(0, Math.round(getDocTop(seam) - marginTop));
-      rearmY = seamY + 48;
+      rearmY = seamY + 72;
+      showShortcutY = seamY + 140;
       maxDragOvershoot = Math.max(220, Math.round(vh * 0.45));
-      maxFlingCatch = Math.max(360, Math.round(vh * 0.85));
+      maxFlingDamp = Math.max(360, Math.round(vh * 0.85));
       reducedMotion = motionQuery ? motionQuery.matches : false;
+
+      const y = window.scrollY || window.pageYOffset || 0;
+      const nextPast = seamY > 0 && y > showShortcutY;
+      if (nextPast !== isPastSearchSeam) {
+        isPastSearchSeam = nextPast;
+        syncScrollToSearchBtn();
+      }
     }
 
     function scheduleMeasure() {
@@ -880,31 +909,24 @@
       window.requestAnimationFrame(measureSeam);
     }
 
-    function settleToSeam() {
-      window.scrollTo({
-        top: seamY,
-        behavior: reducedMotion ? "auto" : "smooth"
-      });
+    function clampToSeam() {
+      window.scrollTo({ top: seamY, behavior: "auto" });
+      prevY = seamY;
     }
 
-    function settleWheelTail() {
-      wheelSettleTimer = null;
-      const now = performance.now();
-      if (now > bumpWindowUntil + 160 || touchActive || armed || now < suppressSeamBumpUntil) return;
-      const y = window.scrollY || window.pageYOffset || 0;
-      if (y < seamY - 2 && y >= seamY - 96) {
-        settleToSeam();
-      }
-    }
-
-    function triggerBump(now) {
+    function triggerBump(now, isTouchDragRelease) {
       armed = false;
-      bumpWindowUntil = now + 200;
-      if (wheelSettleTimer) {
-        clearTimeout(wheelSettleTimer);
-        wheelSettleTimer = null;
+      if (isTouchDragRelease) {
+        bumpActiveUntil = 0;
+        window.scrollTo({
+          top: seamY,
+          behavior: reducedMotion ? "auto" : "smooth"
+        });
+        prevY = seamY;
+      } else {
+        bumpActiveUntil = now + 450;
+        clampToSeam();
       }
-      settleToSeam();
     }
 
     function handleScrollFrame() {
@@ -914,15 +936,35 @@
       const y = window.scrollY || window.pageYOffset || 0;
       const now = performance.now();
 
+      const nextPast = y > showShortcutY;
+      if (nextPast !== isPastSearchSeam) {
+        isPastSearchSeam = nextPast;
+        syncScrollToSearchBtn();
+      }
+
       if (y >= rearmY) {
         armed = true;
-        bumpWindowUntil = 0;
-      } else if (armed && !touchActive && prevY >= seamY - 2 && y < seamY - 2) {
-        if (now >= suppressSeamBumpUntil && now - lastUserInputTs <= 1000 && y >= seamY - maxFlingCatch) {
-          triggerBump(now);
-        } else {
-          armed = false;
+        bumpActiveUntil = 0;
+        prevY = y;
+        return;
+      }
+
+      if (armed && !touchActive && prevY >= seamY - 1 && y < seamY - 1) {
+        if (now >= suppressSeamBumpUntil && now - lastUserInputTs <= 1200) {
+          triggerBump(now, false);
+          return;
         }
+        armed = false;
+      } else if (
+        !armed &&
+        !touchActive &&
+        now <= bumpActiveUntil &&
+        now >= suppressSeamBumpUntil &&
+        y < seamY - 1 &&
+        y >= seamY - maxFlingDamp
+      ) {
+        clampToSeam();
+        return;
       }
 
       prevY = y;
@@ -937,32 +979,24 @@
     function onWheel(e) {
       if (e.deltaY < 0) {
         const now = performance.now();
-        lastUserInputTs = now;
-        if (!armed && now <= bumpWindowUntil) {
-          clearTimeout(wheelSettleTimer);
-          wheelSettleTimer = setTimeout(settleWheelTail, 110);
+        if (!armed && bumpActiveUntil > 0 && now - lastWheelUpTs > 110) {
+          bumpActiveUntil = 0;
         }
-      } else if (e.deltaY > 0 && wheelSettleTimer) {
-        clearTimeout(wheelSettleTimer);
-        wheelSettleTimer = null;
-        bumpWindowUntil = 0;
+        lastWheelUpTs = now;
+        lastUserInputTs = now;
+      } else if (e.deltaY > 0) {
+        bumpActiveUntil = 0;
       }
     }
 
     function onTouchStart(e) {
       if (e.touches.length !== 1) return;
       touchActive = true;
+      bumpActiveUntil = 0;
       lastUserInputTs = performance.now();
-      if (wheelSettleTimer) {
-        clearTimeout(wheelSettleTimer);
-        wheelSettleTimer = null;
-      }
       const y = window.scrollY || window.pageYOffset || 0;
       prevY = y;
-      if (y >= rearmY) {
-        armed = true;
-        bumpWindowUntil = 0;
-      }
+      if (y >= rearmY) armed = true;
     }
 
     function onTouchEnd(e) {
@@ -973,17 +1007,29 @@
 
       if (!armed || seamY <= 0) return;
       const y = window.scrollY || window.pageYOffset || 0;
-      if (y < seamY - 2) {
+      if (y < seamY - 1) {
         if (now >= suppressSeamBumpUntil && y >= seamY - maxDragOvershoot) {
-          triggerBump(now);
+          triggerBump(now, true);
         } else {
           armed = false;
         }
       }
     }
 
+    if (scrollBtn) {
+      scrollBtn.addEventListener("click", function () {
+        suppressSeamBumpUntil = performance.now() + 1400;
+        armed = false;
+        bumpActiveUntil = 0;
+        scrollToSearchSection(false);
+        trackGA4Event("scroll_to_search_click", {});
+      });
+    }
+
     measureSeam();
     if (prevY >= rearmY) armed = true;
+    isPastSearchSeam = seamY > 0 && prevY > showShortcutY;
+    syncScrollToSearchBtn();
 
     window.addEventListener("scroll", onScroll, passive);
     window.addEventListener("wheel", onWheel, passive);
@@ -3410,6 +3456,7 @@
     fab.classList.toggle("is-visible", visible);
     fab.setAttribute("aria-hidden", String(!visible));
     fab.setAttribute("tabindex", visible ? "0" : "-1");
+    syncScrollToSearchBtn();
   }
 
   function syncCompareCardButtons() {
@@ -3597,7 +3644,7 @@
 
     if (typeof window.MutationObserver === "function") {
       const fabObserver = new window.MutationObserver(syncCompareFab);
-      ["compareModal", "nearModal"].forEach(function (id) {
+      ["compareModal", "nearModal", "budgetModal", "menuModal", "itemModal"].forEach(function (id) {
         const el = document.getElementById(id);
         if (el) fabObserver.observe(el, { attributes: true, attributeFilter: ["hidden"] });
       });
@@ -3765,6 +3812,7 @@
     suggestionCatalogCache = null;
     lastGridHtml = "";
     renderDiscovery();
+    syncScrollToSearchBtn();
     refreshIcons();
   }
 
