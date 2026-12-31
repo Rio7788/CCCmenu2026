@@ -829,6 +829,55 @@
 
 
 
+  /* One-shot bump: an upward swipe from the results that slightly overshoots the search seam settles back on it. */
+  function initSearchSeamBump() {
+    const seam = document.getElementById("searchSection");
+    if (!seam) return;
+    const passive = { passive: true };
+    let armed = false;
+    let timer = null;
+
+    /* Positive = page is below the seam, negative = above it (in the hero). */
+    function seamDelta() {
+      return 12 - seam.getBoundingClientRect().top;
+    }
+
+    function disarm() {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", waitForRest);
+      window.removeEventListener("scrollend", settle);
+    }
+
+    function waitForRest() {
+      clearTimeout(timer);
+      timer = setTimeout(settle, 160);
+    }
+
+    function settle() {
+      disarm();
+      const delta = seamDelta();
+      if (delta > -2 || delta < -window.innerHeight * 0.35) return;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: window.scrollY - delta, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+
+    window.addEventListener("touchstart", function (e) {
+      disarm();
+      armed = e.touches.length === 1 && seamDelta() > 4;
+    }, passive);
+
+    function onRelease(e) {
+      if (!armed || e.touches.length) return;
+      armed = false;
+      window.addEventListener("scroll", waitForRest, passive);
+      window.addEventListener("scrollend", settle, passive);
+      waitForRest();
+    }
+
+    window.addEventListener("touchend", onRelease, passive);
+    window.addEventListener("touchcancel", onRelease, passive);
+  }
+
   /* Lock page scroll while any modal overlay is open (menu, item, near picker, owner portal). */
   function initModalScrollLock() {
     const overlays = Array.prototype.slice.call(document.querySelectorAll(".modal-overlay"));
@@ -3568,6 +3617,7 @@
     loadSessionViews();
     initTheme();
     initViewMode();
+    initSearchSeamBump();
     initModalScrollLock();
     bindImageFallbacks(document);
     applyTimeOfDayContext();
