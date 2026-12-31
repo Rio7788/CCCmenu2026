@@ -1308,7 +1308,7 @@ body.ct-is-loading {
   background: var(--sheet-bg);
   border-top: 1px solid var(--sheet-border-top);
   box-shadow: var(--sheet-shadow);
-  scroll-margin-top: 12px;
+  scroll-margin-top: 0;
 }
 
 @media (max-width: 480px) {
@@ -1317,6 +1317,10 @@ body.ct-is-loading {
     margin: 0;
     border-radius: 22px 22px 0 0;
     padding-top: 22px;
+  }
+
+  .below-hero-search-card {
+    scroll-margin-top: 22px;
   }
 }
 
@@ -1331,7 +1335,7 @@ body.ct-is-loading {
   border-radius: var(--radius-lg);
   padding: 16px;
   margin-bottom: 14px;
-  scroll-margin-top: 12px;
+  scroll-margin-top: 26px;
 }
 
 .search-autocomplete-wrap {
